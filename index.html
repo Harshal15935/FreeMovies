@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinewood Clone (Public + Admin)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white">
+
+  <!-- Header -->
+  <header class="bg-slate-800 shadow-md sticky top-0 z-50">
+    <nav class="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
+      <h1 class="text-xl font-bold">Cinewood</h1>
+      <ul class="flex space-x-6 items-center">
+        <li><a href="#home" class="hover:text-amber-400">Home</a></li>
+        <li><a href="#favorites" class="hover:text-amber-400">Favorites</a></li>
+        <li><a href="#upload" id="uploadNav" class="hover:text-amber-400 hidden">Upload</a></li>
+        <li>
+          <button id="loginBtn" class="bg-amber-500 px-3 py-1 rounded-lg text-sm font-semibold hover:bg-amber-600">
+            Admin Login
+          </button>
+          <button id="logoutBtn" class="bg-red-500 px-3 py-1 rounded-lg text-sm font-semibold hover:bg-red-600 hidden">
+            Logout
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section id="home" class="h-64 bg-gradient-to-r from-amber-500 to-pink-600 flex items-center justify-center">
+    <h2 class="text-3xl md:text-5xl font-extrabold">Welcome to Cinewood</h2>
+  </section>
+
+  <!-- Upload Section (Admin Only) -->
+  <section id="upload" class="max-w-3xl mx-auto mt-10 p-6 bg-slate-800 rounded-xl shadow-lg hidden">
+    <h3 class="text-2xl font-semibold mb-4">Upload / Edit Movies</h3>
+    <form id="uploadForm" class="space-y-4">
+      <input type="hidden" name="editIndex" value="-1" />
+      <div>
+        <label class="block text-sm">Title</label>
+        <input type="text" name="title" class="w-full p-2 rounded bg-slate-700" required />
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm">Year</label>
+          <input type="number" name="year" class="w-full p-2 rounded bg-slate-700" required />
+        </div>
+        <div>
+          <label class="block text-sm">Genre</label>
+          <input type="text" name="genre" class="w-full p-2 rounded bg-slate-700" required />
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm">Poster</label>
+        <input type="file" name="poster" accept="image/*" class="w-full p-2 rounded bg-slate-700" />
+      </div>
+      <div>
+        <label class="block text-sm">Description</label>
+        <textarea name="description" rows="3" class="w-full p-2 rounded bg-slate-700"></textarea>
+      </div>
+      <div>
+        <label class="block text-sm">Watch URL (optional)</label>
+        <input type="url" name="watchUrl" class="w-full p-2 rounded bg-slate-700" />
+      </div>
+      <div>
+        <label class="block text-sm">Download URL (optional)</label>
+        <input type="url" name="downloadUrl" class="w-full p-2 rounded bg-slate-700" />
+      </div>
+      <button type="submit" class="bg-amber-500 px-4 py-2 rounded-lg font-semibold hover:bg-amber-600">Save</button>
+    </form>
+  </section>
+
+  <!-- Movies Section -->
+  <section class="max-w-7xl mx-auto px-4 mt-12">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+      <h3 class="text-xl font-semibold">Movies</h3>
+      <div class="flex items-center gap-2 flex-wrap">
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search..." 
+          class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 focus:outline-none w-48"
+        />
+        <select id="genreFilter" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 focus:outline-none">
+          <option value="all">All Genres</option>
+        </select>
+        <select id="sortSelect" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 focus:outline-none">
+          <option value="newest">Newest (Year ↓)</option>
+          <option value="oldest">Oldest (Year ↑)</option>
+          <option value="az">Title A–Z</option>
+          <option value="za">Title Z–A</option>
+        </select>
+      </div>
+    </div>
+    <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      <!-- Movies appear here -->
+    </div>
+  </section>
+
+  <!-- Favorites Section -->
+  <section id="favorites" class="max-w-7xl mx-auto px-4 mt-12">
+    <h3 class="text-xl font-semibold mb-4">My Favorites</h3>
+    <div id="favoritesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      <!-- Favorite movies appear here -->
+    </div>
+  </section>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="fixed inset-0 bg-black/70 flex items-center justify-center hidden">
+    <div class="bg-slate-800 p-6 rounded-xl w-96">
+      <h2 class="text-2xl font-bold mb-4 text-center">Admin Login</h2>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm">Username</label>
+          <input type="text" name="username" class="w-full p-2 rounded bg-slate-700" required />
+        </div>
+        <div>
+          <label class="block text-sm">Password</label>
+          <input type="password" name="password" class="w-full p-2 rounded bg-slate-700" required />
+        </div>
+        <button type="submit" class="w-full bg-amber-500 px-4 py-2 rounded-lg font-semibold hover:bg-amber-600">Login</button>
+      </form>
+      <p id="loginError" class="text-red-500 text-sm mt-2 hidden">Invalid credentials</p>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    const ADMIN_USER = "Harshal";
+    const ADMIN_PASS = "Hash@2010";
+
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const uploadSection = document.getElementById("upload");
+    const uploadNav = document.getElementById("uploadNav");
+
+    // Open login modal
+    loginBtn.onclick = () => {
+      loginModal.classList.remove("hidden");
+    };
+
+    // Handle login
+    loginForm.onsubmit = (e) => {
+      e.preventDefault();
+      const formData = new FormData(loginForm);
+      if (formData.get("username") === ADMIN_USER && formData.get("password") === ADMIN_PASS) {
+        localStorage.setItem("isAdmin", "true");
+        loginModal.classList.add("hidden");
+        loginBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        uploadSection.classList.remove("hidden");
+        uploadNav.classList.remove("hidden");
+        loadMovies();
+      } else {
+        loginError.classList.remove("hidden");
+      }
+    };
+
+    // Handle logout
+    logoutBtn.onclick = () => {
+      localStorage.removeItem("isAdmin");
+      loginBtn.classList.remove("hidden");
+      logoutBtn.classList.add("hidden");
+      uploadSection.classList.add("hidden");
+      uploadNav.classList.add("hidden");
+      loadMovies();
+    };
+
+    // Keep admin session
+    if (localStorage.getItem("isAdmin") === "true") {
+      loginBtn.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      uploadSection.classList.remove("hidden");
+      uploadNav.classList.remove("hidden");
+    }
+
+    // Movies Handling
+    const form = document.getElementById("uploadForm");
+    const grid = document.getElementById("moviesGrid");
+    const favoritesGrid = document.getElementById("favoritesGrid");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const genreFilter = document.getElementById("genreFilter");
+
+    function loadMovies(filter = "", sort = "newest", genre = "all") {
+      let movies = JSON.parse(localStorage.getItem("movies") || "[]");
+
+      // Filter
+      movies = movies.filter(m =>
+        m.title.toLowerCase().includes(filter.toLowerCase()) ||
+        m.genre.toLowerCase().includes(filter.toLowerCase())
+      );
+      if (genre !== "all") movies = movies.filter(m => m.genre.toLowerCase() === genre.toLowerCase());
+
+      // Sort
+      movies.sort((a, b) => {
+        if (sort === "newest") return b.year - a.year;
+        if (sort === "oldest") return a.year - b.year;
+        if (sort === "az") return a.title.localeCompare(b.title);
+        if (sort === "za") return b.title.localeCompare(a.title);
+      });
+
+      updateGenreFilter();
+
+      const isAdmin = localStorage.getItem("isAdmin") === "true";
+
+      grid.innerHTML = movies.map((m, i) => `
+        <article class="bg-slate-800/60 rounded-xl overflow-hidden">
+          <div class="relative">
+            ${m.poster ? `<img src="${m.poster}" class="w-full h-48 object-cover"/>` : `<div class="w-full h-48 flex items-center justify-center bg-slate-700">No Poster</div>`}
+          </div>
+          <div class="p-3">
+            <h4 class="text-sm font-semibold truncate">${m.title}</h4>
+            <p class="text-xs text-slate-400 mt-1">${m.year} • ${m.genre}</p>
+            <p class="text-xs text-slate-300 mt-1">${m.description || ""}</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${m.watchUrl ? `<a href="${m.watchUrl}" target="_blank" class="bg-green-500 px-2 py-1 text-xs rounded hover:bg-green-600">▶ Watch</a>` : ""}
+              ${m.downloadUrl ? `<a href="${m.downloadUrl}" target="_blank" class="bg-amber-500 px-2 py-1 text-xs rounded hover:bg-amber-600">⬇ Download</a>` : ""}
+              <button onclick="toggleFavorite(${i})" class="bg-pink-500 px-2 py-1 text-xs rounded hover:bg-pink-600">${m.favorite ? "★" : "☆"} Favorite</button>
+              ${isAdmin ? `
+                <button onclick="editMovie(${i})" class="bg-blue-500 px-2 py-1 text-xs rounded hover:bg-blue-600">Edit</button>
+                <button onclick="deleteMovie(${i})" class="bg-red-500 px-2 py-1 text-xs rounded hover:bg-red-600">Delete</button>
+              ` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updateGenreFilter() {
+      const movies = JSON.parse(localStorage.getItem("movies") || "[]");
+      const genres = [...new Set(movies.map(m => m.genre))];
+      genreFilter.innerHTML = `<option value="all">All Genres</option>` + genres.map(g => `<option value="${g}">${g}</option>`).join("");
+    }
+
+    // Upload form
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const editIndex = parseInt(formData.get("editIndex"), 10);
+      const file = formData.get("poster");
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const newMovie = {
+          title: formData.get("title"),
+          year: formData.get("year"),
+          genre: formData.get("genre"),
+          description: formData.get("description"),
+          watchUrl: formData.get("watchUrl"),
+          downloadUrl: formData.get("downloadUrl"),
+          poster: file && file.size > 0 ? reader.result : (editIndex >= 0 ? JSON.parse(localStorage.getItem("movies"))[editIndex].poster : null),
+          favorite: editIndex >= 0 ? JSON.parse(localStorage.getItem("movies"))[editIndex].favorite : false
+        };
+
+        let movies = JSON.parse(localStorage.getItem("movies") || "[]");
+        if (editIndex >= 0) movies[editIndex] = newMovie;
+        else movies.push(newMovie);
+
+        localStorage.setItem("movies", JSON.stringify(movies));
+        form.reset();
+        form.querySelector("[name=editIndex]").value = -1;
+        loadMovies(searchInput.value, sortSelect.value, genreFilter.value);
+        loadFavorites();
+      };
+
+      if (file && file.size > 0) reader.readAsDataURL(file);
+      else reader.onload();
+    };
+
+    window.editMovie = (i) => {
+      const movies = JSON.parse(localStorage.getItem("movies") || "[]");
+      const m = movies[i];
+      form.querySelector("[name=editIndex]").value = i;
+      form.querySelector("[name=title]").value = m.title;
+      form.querySelector("[name=year]").value = m.year;
+      form.querySelector("[name=genre]").value = m.genre;
+      form.querySelector("[name=description]").value = m.description;
+      form.querySelector("[name=watchUrl]").value = m.watchUrl || "";
+      form.querySelector("[name=downloadUrl]").value = m.downloadUrl || "";
+      window.scrollTo({ top: form.offsetTop - 50, behavior: "smooth" });
+    };
+
+    window.deleteMovie = (i) => {
+      let movies = JSON.parse(localStorage.getItem("movies") || "[]");
+      if (confirm("Delete this movie?")) {
+        movies.splice(i, 1);
+        localStorage.setItem("movies", JSON.stringify(movies));
+        loadMovies(searchInput.value, sortSelect.value, genreFilter.value);
+        loadFavorites();
+      }
+    };
+
+    window.toggleFavorite = (i) => {
+      let movies = JSON.parse(localStorage.getItem("movies") || "[]");
+      movies[i].favorite = !movies[i].favorite;
+      localStorage.setItem("movies", JSON.stringify(movies));
+      loadMovies(searchInput.value, sortSelect.value, genreFilter.value);
+      loadFavorites();
+    };
+
+    function loadFavorites() {
+      let movies = JSON.parse(localStorage.getItem("movies") || "[]");
+      let favorites = movies.filter(m => m.favorite);
+      favoritesGrid.innerHTML = favorites.length === 0
+        ? `<p class="text-slate-400">No favorites yet.</p>`
+        : favorites.map(m => `
+          <article class="bg-slate-800/60 rounded-xl overflow-hidden">
+            <div class="relative">
+              ${m.poster ? `<img src="${m.poster}" class="w-full h-48 object-cover"/>` : `<div class="w-full h-48 flex items-center justify-center bg-slate-700">No Poster</div>`}
+            </div>
+            <div class="p-3">
+              <h4 class="text-sm font-semibold truncate">${m.title}</h4>
+              <p class="text-xs text-slate-400 mt-1">${m.year} • ${m.genre}</p>
+              <p class="text-xs text-slate-300 mt-1">${m.description || ""}</p>
+            </div>
+          </article>
+        `).join("");
+    }
+
+    // Filters
+    searchInput.addEventListener("input", () => loadMovies(searchInput.value, sortSelect.value, genreFilter.value));
+    sortSelect.addEventListener("change", () => loadMovies(searchInput.value, sortSelect.value, genreFilter.value));
+    genreFilter.addEventListener("change", () => loadMovies(searchInput.value, sortSelect.value, genreFilter.value));
+
+    // Init
+    loadMovies();
+    loadFavorites();
+  </script>
+</body>
+</html>
